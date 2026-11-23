@@ -29,31 +29,37 @@ def detect_personal_information(message):
     for result in results:
         detected.append({
             "value": message[result.start:result.end],
-            "type": mapping[result.entity_type]
+            "type": mapping[result.entity_type],
+            "start": result.start,
+            "end": result.end
         })
 
     # salary detection
-    salaries = re.findall(
+    salaries = re.finditer(
         r'\$\s?\d{1,3}(?:,\d{3})*(?:\.\d{2})?',
         message
     )
 
-    for salary in salaries:
+    for match in salaries:
         detected.append({
-            "value": salary,
-            "type": "SALARY"
+            "value": match.group(),
+            "type": "SALARY",
+            "start": match.start(),
+            "end": match.end()
         })
 
     # postal code detection
-    postal_codes = re.findall(
+    postal_codes = re.finditer(
         r'\b[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d\b',
         message
     )
 
-    for postal_code in postal_codes:
+    for match in postal_codes:
         detected.append({
-            "value": postal_code,
-            "type": "POSTAL_CODE"
+            "value": match.group(),
+            "type": "POSTAL_CODE",
+            "start": match.start(),
+            "end": match.end()
         })
 
     return detected

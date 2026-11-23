@@ -2,19 +2,33 @@ from detector import detect_personal_information
 
 def anonymize_message(message):
     detected = detect_personal_information(message)
-    anonymized = message
 
+    # sort detections by their starting position
     detected = sorted(
         detected,
-        key=lambda item: len(item["value"]),
+        key=lambda item: item["start"],
         reverse=True
     )
 
+    anonymized = message
+    last_start = len(message)
+
     for item in detected:
-        value = item["value"]
+        start = item["start"]
+        end = item["end"]
+
+        # skip overlapping detections
+        if end > last_start:
+            continue
+
         placeholder = f"[{item['type']}]"
 
-        if value:
-            anonymized = anonymized.replace(value, placeholder)
+        anonymized = (
+            anonymized[:start]
+            + placeholder
+            + anonymized[end:]
+        )
+
+        last_start = start
 
     return anonymized
