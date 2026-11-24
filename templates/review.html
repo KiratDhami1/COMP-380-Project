@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Review Message</title>
+</head>
+<body>
+
+    <h1>Review Your Message</h1>
+    <p>
+        Review the anonymized message before sending it.
+    </p>
+
+    <form action="/send" method="POST">
+        <textarea
+            name="message"
+            rows="6"
+            cols="50"
+            required
+        >{{ anonymized_message }}</textarea>
+
+        <br><br>
+        <button type="submit">Approve and Send</button>
+
+    </form>
+
+</body>
+</html>

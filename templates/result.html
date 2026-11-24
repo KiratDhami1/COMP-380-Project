@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Privacy Chatbot</title>
+</head>
+<body>
+
+    <h1>Privacy-Preserving AI Chatbot</h1>
+    <h2>Conversation</h2>
+
+    {% for message in conversation %}
+        {% if message.role == "user" %}
+            <h3>You</h3>
+        {% else %}
+            <h3>AI Chatbot</h3>
+        {% endif %}
+        <p>{{ message.content }}</p>
+
+    {% endfor %}
+    <hr>
+    <h2>Continue Conversation</h2>
+
+    <form action="/review" method="POST">
+
+        <textarea
+            name="message"
+            placeholder="Type your next message..."
+            rows="4"
+            cols="50"
+            required
+        ></textarea>
+
+        <br><br>
+
+        <button type="submit">Send Message</button>
+
+    </form>
+
+</body>
+</html>
