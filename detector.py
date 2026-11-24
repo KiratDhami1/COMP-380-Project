@@ -34,19 +34,39 @@ def detect_personal_information(message):
             "end": result.end
         })
 
-    # salary detection
+    # context-aware salary detection
     salaries = re.finditer(
-        r'\$\s?\d{1,3}(?:,\d{3})*(?:\.\d{2})?',
+        r'\$\s?\d+(?:,\d{3})*(?:\.\d{2})?',
         message
     )
 
+    salary_keywords = [
+        "salary",
+        "income",
+        "earn",
+        "earns",
+        "earning",
+        "earnings",
+        "wage",
+        "wages",
+        "paycheck",
+        "compensation",
+        "i make"
+    ]
+
     for match in salaries:
-        detected.append({
-            "value": match.group(),
-            "type": "SALARY",
-            "start": match.start(),
-            "end": match.end()
-        })
+        context = message[:match.start()]
+        context = re.split(r'[.!?\n]', context)[-1].lower()
+        context = context[-50:]
+
+        if any(re.search(r"\b" + keyword + r"\b", context)
+               for keyword in salary_keywords):
+            detected.append({
+                "value": match.group(),
+                "type": "SALARY",
+                "start": match.start(),
+                "end": match.end()
+            })
 
     # postal code detection
     postal_codes = re.finditer(
