@@ -1,7 +1,16 @@
 from detector import detect_personal_information
+from proxy import generate_proxy
 
-def anonymize_message(message):
+def anonymize_message(message, mode="placeholder", proxy_map=None):
+    if proxy_map is None:
+        proxy_map = {}
+
     detected = detect_personal_information(message)
+    # reserve original sensitive values
+    reserved_values = {
+        message[item["start"]:item["end"]].casefold()
+        for item in detected
+    }
 
     # sort detections by starting position
     detected = sorted(
@@ -34,7 +43,15 @@ def anonymize_message(message):
         start = item["start"]
         end = item["end"]
 
-        placeholder = f"[{item['type']}]"
+        if mode == "proxy":
+            placeholder = generate_proxy(
+                item["type"],
+                message[start:end],
+                proxy_map,
+                reserved_values
+            )
+        else:
+            placeholder = f"[{item['type']}]"
 
         anonymized = (
             anonymized[:start]
