@@ -1,3 +1,5 @@
+import random
+
 def generate_proxy(info_type, original_value, proxy_map,
                    reserved_values=None):
     key = (info_type, original_value.casefold())
@@ -68,6 +70,21 @@ def generate_proxy(info_type, original_value, proxy_map,
                     break
 
                 count += 1
+
+    elif info_type == "SALARY":
+        # salary proxy 
+        original_salary = float(
+            original_value.replace("$", "").replace(",", "").strip()
+        )
+
+        lower = int(original_salary * 0.90)
+        upper = int(original_salary * 1.10)
+
+        proxy = f"${random.randint(lower, upper):,}"
+
+    elif info_type == "POSTAL_CODE":
+        # postal code proxy
+        proxy = "Z9Z 9Z9"
 
     else:
         proxy = f"[{info_type}]"

@@ -7,7 +7,7 @@ app = Flask(__name__)
 app.secret_key = secrets.token_hex(32)
 
 conversations = {}
-
+proxy_maps = {}
 
 @app.route("/")
 def home():
@@ -16,12 +16,24 @@ def home():
 
     conversation_id = session["conversation_id"]
     conversations.setdefault(conversation_id, [])
+    proxy_maps.setdefault(conversation_id, {})
     return render_template("index.html")
 
 @app.route("/review", methods=["POST"])
 def review():
     message = request.form.get("message", "")
-    anonymized_message = anonymize_message(message)
+    conversation_id = session.get("conversation_id")
+
+    if not conversation_id:
+        return "Please start a new conversation.", 400
+
+    proxy_map = proxy_maps.setdefault(conversation_id, {})
+
+    anonymized_message = anonymize_message(
+        message,
+        mode="proxy",
+        proxy_map=proxy_map
+    )
 
     return render_template(
         "review.html",
@@ -31,12 +43,18 @@ def review():
 @app.route("/send", methods=["POST"])
 def send():
     approved_message = request.form.get("message", "")
-    final_message = anonymize_message(approved_message)
     conversation_id = session.get("conversation_id")
 
     if not conversation_id:
         return "Please start a new conversation.", 400
 
+    proxy_map = proxy_maps.setdefault(conversation_id, {})
+
+    final_message = anonymize_message(
+        approved_message,
+        mode="proxy",
+        proxy_map=proxy_map
+    )
     history = conversations.setdefault(conversation_id, [])
 
     history.append({
