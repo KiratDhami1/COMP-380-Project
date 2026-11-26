@@ -65,7 +65,7 @@ test_cases = [
 passed = 0
 
 for message, expected in test_cases:
-    actual = anonymize_message(message)
+    actual = anonymize_message(message, mode="placeholder")
 
     if actual == expected:
         print("PASS:", message)

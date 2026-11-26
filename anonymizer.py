@@ -1,21 +1,28 @@
 from detector import detect_personal_information
 from proxy import generate_proxy
 
-def anonymize_message(message, mode="proxy", proxy_map=None):
+def anonymize_message(
+    message,
+    mode="proxy",
+    proxy_map=None,
+    ignore_existing_proxies=False
+):
     if proxy_map is None:
         proxy_map = {}
 
     detected = detect_personal_information(message)
 
-    # ignore existing proxies
-    existing_proxies = {
-        value.casefold()
-        for value in proxy_map.values()
-    }
-    detected = [
-        item for item in detected
-        if item["value"].casefold() not in existing_proxies
-    ]
+    # ignore existing proxies only when explicitly requested
+    if ignore_existing_proxies:
+        existing_proxies = {
+            value.casefold()
+            for value in proxy_map.values()
+        }
+
+        detected = [
+            item for item in detected
+            if item["value"].casefold() not in existing_proxies
+        ]
     
     # reserve original sensitive values
     reserved_values = {

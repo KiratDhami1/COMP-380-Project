@@ -8,6 +8,7 @@ app.secret_key = secrets.token_hex(32)
 
 conversations = {}
 proxy_maps = {}
+pending_messages = {}
 
 @app.route("/")
 def home():
@@ -34,6 +35,7 @@ def review():
         mode="proxy",
         proxy_map=proxy_map
     )
+    pending_messages[conversation_id] = anonymized_message
 
     return render_template(
         "review.html",
@@ -42,19 +44,20 @@ def review():
 
 @app.route("/send", methods=["POST"])
 def send():
-    approved_message = request.form.get("message", "")
     conversation_id = session.get("conversation_id")
 
     if not conversation_id:
         return "Please start a new conversation.", 400
 
-    proxy_map = proxy_maps.setdefault(conversation_id, {})
+    final_message = pending_messages.get(conversation_id)
 
-    final_message = anonymize_message(
-        approved_message,
-        mode="proxy",
-        proxy_map=proxy_map
-    )
+    if final_message is None:
+        return "No reviewed message available.", 400
+
+    if request.form.get("message", "") != final_message:
+        return "Message changed. Please review it again.", 400
+
+    pending_messages.pop(conversation_id)
     history = conversations.setdefault(conversation_id, [])
 
     history.append({

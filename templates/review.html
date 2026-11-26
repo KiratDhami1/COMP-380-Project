@@ -15,11 +15,17 @@
             name="message"
             rows="6"
             cols="50"
+            readonly
             required
         >{{ anonymized_message }}</textarea>
 
         <br><br>
+
         <button type="submit">Approve and Send</button>
+
+        <button type="button" onclick="history.back()">
+            Back to Edit
+        </button>
 
     </form>
 
