@@ -1,33 +1,34 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Review Message</title>
+    <title>Review Your Message</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+    <div class="container">
 
-    <h1>Review Your Message</h1>
-    <p>
-        Review the anonymized message before sending it.
-    </p>
+        <h1>Review Your Message</h1>
 
-    <form action="/send" method="POST">
-        <textarea
-            name="message"
-            rows="6"
-            cols="50"
-            readonly
-            required
-        >{{ anonymized_message }}</textarea>
+        <p class="subtitle">
+            Check your anonymized message before sending it to AI.
+        </p>
 
-        <br><br>
+        <form action="/send" method="POST">
 
-        <button type="submit">Approve and Send</button>
+            <textarea
+                name="message"
+                required
+            >{{ anonymized_message }}</textarea>
 
-        <button type="button" onclick="history.back()">
-            Back to Edit
-        </button>
+            <button type="submit">Send to AI</button>
 
-    </form>
+        </form>
 
+    </div>
+    <img
+        class="corner-image"
+        src="https://cdn-icons-png.flaticon.com/512/13330/13330989.png"
+        alt=""
+    >
 </body>
 </html>

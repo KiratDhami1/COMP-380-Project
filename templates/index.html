@@ -2,27 +2,40 @@
 <html>
 <head>
     <title>Privacy Chatbot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+    <div class="container">
 
-    <h1>Privacy-Preserving AI Chatbot</h1>
-    <p>Enter a message to start chatting.</p>
+        <h1>Privacy-Preserving AI Chatbot</h1>
 
-    <form action="/review" method="POST">
+        <p class="subtitle">
+            Chat with AI while keeping your personal information private.
+        </p>
 
-        <textarea
-            name="message"
-            placeholder="Type your message here..."
-            rows="6"
-            cols="50"
-            required
-        ></textarea>
+        <div class="privacy-notice">
+            Your message will be checked for personal information.
+            You can review and edit the anonymized message before sending it to AI.
+        </div>
 
-        <br><br>
+        <form action="/review" method="POST">
 
-        <button type="submit">Send Message</button>
+            <textarea
+                name="message"
+                placeholder="Type your message here..."
+                required
+            ></textarea>
 
-    </form>
+            <button type="submit">Send Message</button>
+
+        </form>
+
+    </div>
+    <img
+        class="corner-image"
+        src="https://cdn-icons-png.flaticon.com/512/13330/13330989.png"
+        alt=""
+    >
 
 </body>
 </html>

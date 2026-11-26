@@ -1,40 +1,56 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Privacy Chatbot</title>
+    <title>Chatbot Conversation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+    <div class="container">
 
-    <h1>Privacy-Preserving AI Chatbot</h1>
-    <h2>Conversation</h2>
+        <h1>Privacy-Preserving AI Chatbot</h1>
 
-    {% for message in conversation %}
-        {% if message.role == "user" %}
-            <h3>You</h3>
-        {% else %}
-            <h3>AI Chatbot</h3>
-        {% endif %}
-        <p>{{ message.content }}</p>
+        <p class="subtitle">
+            Continue chatting.
+        </p>
+        <div class="conversation">
 
-    {% endfor %}
-    <hr>
-    <h2>Continue Conversation</h2>
+            {% for message in conversation %}
+                <div class="message">
 
-    <form action="/review" method="POST">
+                    <strong>
+                        {% if message.role == "user" %}
+                            You
+                        {% else %}
+                            AI Assistant
+                        {% endif %}
+                    </strong>
 
-        <textarea
-            name="message"
-            placeholder="Type your next message..."
-            rows="4"
-            cols="50"
-            required
-        ></textarea>
+                    <p>{{ message.content }}</p>
 
-        <br><br>
+                </div>
 
-        <button type="submit">Send Message</button>
+            {% endfor %}
 
-    </form>
+        </div>
+
+        <form action="/review" method="POST">
+
+            <textarea
+                name="message"
+                placeholder="Type your next message..."
+                required
+            ></textarea>
+
+            <button type="submit">Continue Conversation</button>
+
+        </form>
+
+    </div>
+    <img
+        class="corner-image"
+        src="https://cdn-icons-png.flaticon.com/512/13330/13330989.png"
+        alt=""
+    >
 
 </body>
 </html>
