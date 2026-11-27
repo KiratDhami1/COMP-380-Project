@@ -145,3 +145,15 @@ button:hover {
 .button-link:hover {
     background-color: #195e9c;
 }
+
+/* secondary button */
+.secondary-button {
+    background-color: transparent;
+    color: #2878bd;
+    border: 1px solid #2878bd;
+    margin-top: 10px;
+}
+
+.secondary-button:hover {
+    background-color: #e6f2ff;
+}
