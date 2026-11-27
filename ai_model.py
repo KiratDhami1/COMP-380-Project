@@ -12,6 +12,6 @@ def get_ai_response(messages):
         "messages": messages,
         "stream": False
     }
-    response = requests.post(url, json=data, timeout=120)
+    response = requests.post(url, json=data, timeout=300)
     response.raise_for_status()
     return response.json()["message"]["content"]
