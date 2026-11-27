@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request, session
 from anonymizer import anonymize_message
-from ai_model import get_ai_response
+from ai_model import get_ai_response, AIResponseError
 import secrets
 
 app = Flask(__name__)
@@ -35,6 +35,7 @@ def review():
         mode="proxy",
         proxy_map=proxy_map
     )
+
     pending_messages[conversation_id] = anonymized_message
 
     return render_template(
@@ -57,23 +58,40 @@ def send():
     if request.form.get("message", "") != final_message:
         return "Message changed. Please review it again.", 400
 
-    pending_messages.pop(conversation_id)
     history = conversations.setdefault(conversation_id, [])
 
-    history.append({
+    user_message = {
         "role": "user",
         "content": final_message
-    })
-    ai_response = get_ai_response(history)
+    }
+
+    # create temporary history for the AI request
+    temporary_history = history + [user_message]
+
+    try:
+        ai_response = get_ai_response(temporary_history)
+
+    except AIResponseError as error:
+        return render_template(
+            "review.html",
+            anonymized_message=final_message,
+            error=str(error)
+        ), 503
+
+    # update history only after a successful AI response
+    history.append(user_message)
 
     history.append({
         "role": "assistant",
         "content": ai_response
     })
 
+    pending_messages.pop(conversation_id)
+
     return render_template(
         "result.html",
         conversation=history
     )
+
 if __name__ == "__main__":
     app.run(debug=True)

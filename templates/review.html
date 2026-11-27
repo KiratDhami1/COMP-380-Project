@@ -13,6 +13,12 @@
             Check your anonymized message before sending it to AI.
         </p>
 
+        {% if error %}
+            <div class="error-notice">
+                {{ error }}
+            </div>
+        {% endif %}
+        
         <form action="/send" method="POST">
 
             <textarea
