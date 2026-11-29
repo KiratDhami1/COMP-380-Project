@@ -28,6 +28,34 @@ def generate_proxy(info_type, original_value, proxy_map,
         "PHONE": [
             f"604-555-{i:04d}"
             for i in range(100, 200)
+        ],
+        "OCCUPATION": [
+            "Accountant", "Teacher", "Designer",
+            "Researcher", "Consultant", "Technician"
+        ],
+        "FIELD_OF_STUDY": [
+            "Biology", "Business", "Psychology",
+            "Mathematics", "History", "Chemistry"
+        ],
+        "EDUCATION": [
+            "University of Victoria",
+            "Simon Fraser University",
+            "University of Calgary",
+            "University of Manitoba"
+        ],
+        "DEGREE": [
+            "Bachelor of Arts",
+            "Bachelor of Science",
+            "Master of Arts",
+            "Master of Science"
+        ],
+        "AGE": [
+            "23 years old", "40 years old", "28 years old",
+            "30 years old", "60 years old", "50 years old"
+        ],
+        "FINANCIAL_INFO": [
+            "$45,000", "$55,000", "$65,000",
+            "$75,000", "$85,000", "$95,000"
         ]
     }
 
@@ -71,20 +99,12 @@ def generate_proxy(info_type, original_value, proxy_map,
 
                 count += 1
 
-    elif info_type == "SALARY":
-        # salary proxy 
-        original_salary = float(
-            original_value.replace("$", "").replace(",", "").strip()
-        )
-
-        lower = int(original_salary * 0.90)
-        upper = int(original_salary * 1.10)
-
-        proxy = f"${random.randint(lower, upper):,}"
-
     elif info_type == "POSTAL_CODE":
         # postal code proxy
         proxy = "Z9Z 9Z9"
+
+    elif info_type == "MEDICAL_INFO":
+        proxy = "[MEDICAL_INFO]"
 
     else:
         proxy = f"[{info_type}]"

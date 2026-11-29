@@ -1,7 +1,9 @@
 import re
 from presidio_analyzer import AnalyzerEngine
+from gliner import GLiNER
 
 analyzer = AnalyzerEngine()
+gliner_model = GLiNER.from_pretrained("urchade/gliner_small-v2.1")
 
 
 def detect_personal_information(message):
@@ -34,39 +36,39 @@ def detect_personal_information(message):
             "end": result.end
         })
 
-    # context-aware salary detection
-    salaries = re.finditer(
-        r'\$\s?\d+(?:,\d{3})*(?:\.\d{2})?',
-        message
-    )
-
-    salary_keywords = [
-        "salary",
-        "income",
-        "earn",
-        "earns",
-        "earning",
-        "earnings",
-        "wage",
-        "wages",
-        "paycheck",
-        "compensation",
-        "i make"
+    # GLiNER detection
+    labels = [
+        "occupation",
+        "field of study",
+        "educational institution",
+        "degree",
+        "age",
+        "health condition",
+        "financial amount"
     ]
 
-    for match in salaries:
-        context = message[:match.start()]
-        context = re.split(r'[.!?\n]', context)[-1].lower()
-        context = context[-50:]
+    gliner_results = gliner_model.predict_entities(
+        message,
+        labels
+    )
 
-        if any(re.search(r"\b" + keyword + r"\b", context)
-               for keyword in salary_keywords):
-            detected.append({
-                "value": match.group(),
-                "type": "SALARY",
-                "start": match.start(),
-                "end": match.end()
-            })
+    gliner_mapping = {
+        "occupation": "OCCUPATION",
+        "field of study": "FIELD_OF_STUDY",
+        "educational institution": "EDUCATION",
+        "degree": "DEGREE",
+        "age": "AGE",
+        "health condition": "MEDICAL_INFO",
+        "financial amount": "FINANCIAL_INFO"
+    }
+
+    for result in gliner_results:
+        detected.append({
+            "value": result["text"],
+            "type": gliner_mapping[result["label"]],
+            "start": result["start"],
+            "end": result["end"]
+        })
 
     # postal code detection
     postal_codes = re.finditer(
