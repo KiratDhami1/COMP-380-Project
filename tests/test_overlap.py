@@ -67,3 +67,5 @@ for name, message, detections, expected in test_cases:
             print("Actual:", actual)
 
 print(f"\nTests passed: {passed}/{len(test_cases)}")
+
+assert passed == len(test_cases), "Tests failed"
