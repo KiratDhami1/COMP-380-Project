@@ -3,3 +3,4 @@ presidio-anonymizer
 spacy
 flask
 gliner
+protobuf

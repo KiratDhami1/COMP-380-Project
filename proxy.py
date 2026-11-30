@@ -53,10 +53,6 @@ def generate_proxy(info_type, original_value, proxy_map,
             "23 years old", "40 years old", "28 years old",
             "30 years old", "60 years old", "50 years old"
         ],
-        "FINANCIAL_INFO": [
-            "$45,000", "$55,000", "$65,000",
-            "$75,000", "$85,000", "$95,000"
-        ]
     }
 
     # collect values that cannot be used as proxies
@@ -98,6 +94,38 @@ def generate_proxy(info_type, original_value, proxy_map,
                     break
 
                 count += 1
+
+    elif info_type in ("SALARY", "FINANCIAL_INFO"):
+        try:
+            amount = float(
+                original_value.replace("$", "")
+                .replace(",", "").strip()
+            )
+
+            proxy = f"[{info_type}]"
+
+            for _ in range(100):
+                adjusted = amount * random.uniform(0.90, 1.10)
+
+                if "." in original_value:
+                    candidate = f"${adjusted:,.2f}"
+                else:
+                    candidate = f"${adjusted:,.0f}"
+
+                candidate_amount = float(
+                    candidate.replace("$", "").replace(",", "")
+                )
+
+                if (
+                    candidate_amount != amount
+                    and amount * 0.90 <= candidate_amount <= amount * 1.10
+                    and candidate.casefold() not in unavailable
+                ):
+                    proxy = candidate
+                    break
+
+        except ValueError:
+            proxy = f"[{info_type}]"
 
     elif info_type == "POSTAL_CODE":
         # postal code proxy
