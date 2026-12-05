@@ -1,4 +1,5 @@
 import random
+import re
 
 def generate_proxy(info_type, original_value, proxy_map,
                    reserved_values=None):
@@ -49,10 +50,63 @@ def generate_proxy(info_type, original_value, proxy_map,
             "Master of Arts",
             "Master of Science"
         ],
-        "AGE": [
-            "23 years old", "40 years old", "28 years old",
-            "30 years old", "60 years old", "50 years old"
-        ],
+    }
+
+    # similar replacements
+    similar_proxies = {
+        "LOCATION": {
+            "vancouver": ["Toronto", "Montreal", "Calgary"],
+            "toronto": ["Vancouver", "Montreal", "Calgary"],
+            "surrey": ["Burnaby", "Richmond", "Coquitlam"],
+            "burnaby": ["Surrey", "Richmond", "Coquitlam"],
+            "calgary": ["Edmonton", "Ottawa", "Winnipeg"],
+        },
+        "OCCUPATION": {
+            "accountant": ["Financial Analyst", "Bookkeeper", "Auditor"],
+            "teacher": ["Instructor", "Tutor", "Educator"],
+            "designer": ["Graphic Designer", "UX Designer", "Illustrator"],
+            "researcher": ["Data Analyst", "Research Assistant"],
+            "consultant": ["Business Analyst", "Advisor"],
+            "technician": ["IT Support Specialist", "Technical Analyst"],
+        },
+        "FIELD_OF_STUDY": {
+            "biology": ["Chemistry", "Environmental Science"],
+            "business": ["Economics", "Finance", "Accounting"],
+            "psychology": ["Sociology", "Social Work"],
+            "mathematics": ["Statistics", "Physics"],
+            "history": ["Political Science", "Geography"],
+            "chemistry": ["Biology", "Environmental Science"],
+        },
+        "EDUCATION": {
+            "university of british columbia": [
+                "University of Toronto",
+                "McGill University",
+                "University of Alberta"
+            ],
+            "simon fraser university": [
+                "University of Victoria",
+                "University of Calgary",
+                "University of Manitoba"
+            ],
+        },
+        "DEGREE": {
+            "bachelor of arts": [
+                "Bachelor of Social Science",
+                "Bachelor of Humanities"
+            ],
+            "bachelor of science": [
+                "Bachelor of Applied Science",
+                "Bachelor of Mathematics"
+            ],
+            "master of arts": [
+                "Master of Social Science",
+                "Master of Humanities"
+            ],
+            "master of science": [
+                "Master of Applied Science",
+                "Master of Mathematics"
+            ],
+        },
     }
 
     # collect values that cannot be used as proxies
@@ -75,9 +129,16 @@ def generate_proxy(info_type, original_value, proxy_map,
 
     # find an unused proxy
     if info_type in proxies:
+        options = similar_proxies.get(
+            info_type, {}
+        ).get(
+            original_value.casefold(),
+            proxies[info_type]
+        )
+
         proxy = None
 
-        for candidate in proxies[info_type]:
+        for candidate in options:
             if candidate.casefold() not in unavailable:
                 proxy = candidate
                 break
@@ -94,6 +155,36 @@ def generate_proxy(info_type, original_value, proxy_map,
                     break
 
                 count += 1
+
+    elif info_type == "AGE":
+        match = re.search(r'\d+', original_value)
+
+        if match:
+            age = int(match.group())
+
+            options = [
+                age + difference
+                for difference in [-2, -1, 1, 2]
+                if age + difference >= 0
+            ]
+
+            proxy = None
+
+            for new_age in options:
+                candidate = (
+                    original_value[:match.start()]
+                    + str(new_age)
+                    + original_value[match.end():]
+                )
+
+                if candidate.casefold() not in unavailable:
+                    proxy = candidate
+                    break
+
+            if proxy is None:
+                proxy = "[AGE]"
+        else:
+            proxy = "[AGE]"
 
     elif info_type in ("SALARY", "FINANCIAL_INFO"):
         try:
