@@ -13,7 +13,7 @@ test_cases = [
     ),
     (
         "Bob and Sarah went to Vancouver.",
-        "James and Emily went to Kelowna."
+        "James and Emily went to Toronto."
     ),
     (
         "My name is Bob.",
